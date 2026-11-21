@@ -21,7 +21,7 @@ NeuraVPN sells VPN subscriptions. A visitor signs up through the Telegram bot (`
 ## Positioning
 
 - Works through blocking (bypasses censorship).
-- Own client apps for Android and Windows; iOS connects through V2RayTun (App Store, may need a region change).
+- Own client apps for Android and Windows; iOS, macOS and Linux connect through Happ or INCY (App Store may need a region change).
 
 ## Operating Context
 

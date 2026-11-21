@@ -12,7 +12,7 @@
     <link rel="preload" href="assets/fonts/tenor-cyrillic-v21.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/inter-cyrillic-v20.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/art/mark.webp" as="image" type="image/webp" fetchpriority="high">
-    <link rel="stylesheet" href="assets/css/landing.css?v=20261119-n3">
+    <link rel="stylesheet" href="assets/css/landing.css?v=20261121-p7">
     <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
@@ -45,7 +45,7 @@
             </nav>
             <div class="header-actions">
                 <a class="btn btn-ghost btn-sm" href="cabinet/">Кабинет</a>
-                <a class="btn btn-copper btn-sm" href="https://t.me/neuravpn_bot?start=site_signup" target="_blank" rel="noopener noreferrer">Начать</a>
+                <a class="btn btn-copper btn-sm" href="https://t.me/neuravpn_bot?start=ad_site_header" target="_blank" rel="noopener noreferrer">Начать</a>
             </div>
         </div>
     </header>
@@ -78,15 +78,15 @@
                     <h1 id="heroTitle">Интернет без <span style="white-space:nowrap">блокировок</span></h1>
                     <p class="lead">Ключ из Telegram-бота за&nbsp;пару минут, вставили в&nbsp;приложение&nbsp;— и&nbsp;сайты снова открываются.</p>
                     <div class="hero-actions">
-                        <a class="btn btn-copper" id="heroCta" href="https://t.me/neuravpn_bot?start=site_signup" target="_blank" rel="noopener noreferrer">
+                        <a class="btn btn-copper" id="heroCta" href="https://t.me/neuravpn_bot?start=ad_site_hero" target="_blank" rel="noopener noreferrer">
                             <svg aria-hidden="true"><use href="#i-send"/></svg>
-                            Начать в Telegram
+                            Получить 5 дней бесплатно
                         </a>
                         <a class="btn btn-ghost" href="cabinet/">Войти в кабинет</a>
                         <a class="text-link" href="cabinet/">Регистрация по почте</a>
                     </div>
                     <ul class="hero-facts" aria-label="Коротко">
-                        <li>Есть пробный доступ</li>
+                        <li>5 дней бесплатно за подписку на канал</li>
                         <li>Оплата картой или Telegram Stars</li>
                     </ul>
                 </div>
@@ -197,7 +197,7 @@
                         <div class="step-art"><img src="assets/art/step-bot.webp" width="720" height="540" alt="" loading="lazy" decoding="async"></div>
                         <span class="step-num" aria-hidden="true">1</span>
                         <h3>Запустите бота</h3>
-                        <p>Откройте <a href="https://t.me/neuravpn_bot?start=site_signup" target="_blank" rel="noopener noreferrer">@neuravpn_bot</a> и нажмите «Старт». Бот создаст аккаунт и предложит пробный доступ или тариф.</p>
+                        <p>Откройте <a href="https://t.me/neuravpn_bot?start=ad_site_steps" target="_blank" rel="noopener noreferrer">@neuravpn_bot</a> и нажмите «Старт». Бот создаст аккаунт и предложит 5 бесплатных дней или тариф.</p>
                     </li>
                     <li class="step">
                         <div class="step-art"><img src="assets/art/step-key.webp" width="720" height="540" alt="" loading="lazy" decoding="async"></div>
@@ -209,7 +209,7 @@
                         <div class="step-art"><img src="assets/art/step-connect.webp" width="720" height="540" alt="" loading="lazy" decoding="async"></div>
                         <span class="step-num" aria-hidden="true">3</span>
                         <h3>Вставьте ключ в приложение</h3>
-                        <p>neuravpn для Android и Windows, на iPhone подойдёт V2RayTun. <a href="instructions/">Инструкции с видео</a> для каждой системы.</p>
+                        <p>neuravpn для Android и Windows, на iPhone, Mac и Linux подойдут Happ или INCY. <a href="instructions/">Инструкции с видео</a> для каждой системы.</p>
                     </li>
                 </ol>
             </div>
@@ -223,8 +223,13 @@
                 </div>
                 <div class="plans">
                     <div>
+                        <p class="trial-line">
+                            <span class="note">5 дней бесплатно</span>
+                            <span>Сначала попробуйте: бот даст пробный доступ за подписку на канал. Платить сейчас не нужно.</span>
+                            <a class="text-link" href="https://t.me/neuravpn_bot?start=ad_site_trial" target="_blank" rel="noopener noreferrer">Получить в боте →</a>
+                        </p>
                         <p id="saleLine" class="sale-line hidden" aria-live="polite"></p>
-                        <fieldset class="sheet plan-list">
+                        <fieldset class="plan-list">
                             <legend class="visually-hidden">Срок подписки</legend>
                             <div class="plan-option">
                                 <input type="radio" name="plan" id="plan-30d" value="30d">
@@ -233,6 +238,7 @@
                                     <span class="plan-term">30 дней</span>
                                     <span class="plan-price num"><s hidden></s><span class="amt">149 ₽</span></span>
                                     <span class="plan-month num">149 ₽ в месяц</span>
+                                    <span class="plan-save" aria-live="polite"></span>
                                 </label>
                             </div>
                             <div class="plan-option">
@@ -242,6 +248,7 @@
                                     <span class="plan-term">60 дней</span>
                                     <span class="plan-price num"><s hidden></s><span class="amt">289 ₽</span></span>
                                     <span class="plan-month num">≈145 ₽ в месяц</span>
+                                    <span class="plan-save" aria-live="polite"></span>
                                 </label>
                             </div>
                             <div class="plan-option">
@@ -251,6 +258,7 @@
                                     <span class="plan-term">90 дней</span>
                                     <span class="plan-price num"><s hidden></s><span class="amt">419 ₽</span></span>
                                     <span class="plan-month num">≈140 ₽ в месяц</span>
+                                    <span class="plan-save" aria-live="polite"></span>
                                 </label>
                             </div>
                             <div class="plan-option">
@@ -260,6 +268,7 @@
                                     <span class="plan-term">365 дней</span>
                                     <span class="plan-price num"><s hidden></s><span class="amt">1 499 ₽</span></span>
                                     <span class="plan-month num">≈125 ₽ в месяц</span>
+                                    <span class="plan-save" aria-live="polite"></span>
                                 </label>
                                 <span class="plan-note note" aria-hidden="true">
                                     <svg viewBox="0 0 34 20"><path d="M32 4C22 3 12 6 4 15M4 15l1-7M4 15l7-1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -277,9 +286,9 @@
                         <svg class="summary-ears" viewBox="0 0 64 22" aria-hidden="true"><path d="M1 21.5L6 2.5L19 21.5M45 21.5L58 2.5L63 21.5"/></svg>
                         <p class="summary-term" id="summaryTerm">365 дней</p>
                         <p class="summary-price num"><span class="old" id="summaryOld"></span><span id="summaryAmount">1 499 ₽</span></p>
-                        <p class="summary-month num" id="summaryMonth">≈125 ₽ в месяц</p>
+                        <p class="summary-month num"><span id="summaryMonth">≈125 ₽ в месяц</span> <span class="summary-day" id="summaryDay">· ≈4,1 ₽ в день</span></p>
                         <a class="btn btn-copper btn-block" href="cabinet/">Оплатить в кабинете</a>
-                        <a class="text-link summary-alt" href="https://t.me/neuravpn_bot?start=site_signup" target="_blank" rel="noopener noreferrer">или оплатить в Telegram-боте</a>
+                        <a class="text-link summary-alt" href="https://t.me/neuravpn_bot?start=ad_site_plans" target="_blank" rel="noopener noreferrer">или оплатить в Telegram-боте</a>
                         <ul class="summary-fine">
                             <li>Картой или Telegram Stars.</li>
                             <li>Автопродление включается по желанию и отключается в кабинете.</li>
@@ -323,10 +332,11 @@
                         </a>
                     </article>
                     <div class="other-platforms">
-                        <p>На iPhone, iPad и Mac ключ работает в приложении V2RayTun. Если его нет в вашем App Store, поможет смена региона.</p>
+                        <p>На iPhone, iPad, Mac и Linux ключ работает в приложениях Happ или INCY. Если их нет в вашем App Store, поможет смена региона.</p>
                         <nav aria-label="Инструкции для других систем">
                             <a class="btn btn-ghost btn-sm" href="instructions/ios/">iPhone и iPad</a>
                             <a class="btn btn-ghost btn-sm" href="instructions/macos/">macOS</a>
+                            <a class="btn btn-ghost btn-sm" href="instructions/linux/">Linux</a>
                             <a class="btn btn-ghost btn-sm" href="instructions/ios-region/">Смена региона</a>
                         </nav>
                     </div>
@@ -350,7 +360,7 @@
                     </details>
                     <details>
                         <summary>Работает ли на iPhone?</summary>
-                        <p>Да, через приложение V2RayTun из App Store. Если оно недоступно в вашем регионе, воспользуйтесь <a href="instructions/ios-region/">инструкцией по смене региона</a>.</p>
+                        <p>Да, через приложение Happ или INCY из App Store. Если их нет в вашем регионе, воспользуйтесь <a href="instructions/ios-region/">инструкцией по смене региона</a>.</p>
                     </details>
                     <details>
                         <summary>Можно получить дни бесплатно?</summary>
@@ -373,9 +383,9 @@
                         <p class="lead">Бот создаст аккаунт и выдаст ключ. Всё остальное есть в кабинете.</p>
                     </div>
                     <div class="close-actions">
-                        <a class="btn btn-copper" href="https://t.me/neuravpn_bot?start=site_signup" target="_blank" rel="noopener noreferrer">
+                        <a class="btn btn-copper" href="https://t.me/neuravpn_bot?start=ad_site_close" target="_blank" rel="noopener noreferrer">
                             <svg aria-hidden="true"><use href="#i-send"/></svg>
-                            Начать в Telegram
+                            Получить 5 дней бесплатно
                         </a>
                         <a class="btn btn-ghost" href="cabinet/">Войти в кабинет</a>
                     </div>
@@ -383,6 +393,14 @@
             </div>
         </section>
     </main>
+
+    <div class="sticky-cta" id="stickyCta" data-landing="true" aria-hidden="true">
+        <p><span class="note">5 дней</span> бесплатно</p>
+        <a class="btn btn-copper btn-sm" href="https://t.me/neuravpn_bot?start=ad_site_sticky" target="_blank" rel="noopener noreferrer" tabindex="-1">
+            <svg aria-hidden="true"><use href="#i-send"/></svg>
+            Получить<span class="sticky-long"> в Telegram</span>
+        </a>
+    </div>
 
     <footer class="site-footer" data-landing="true">
         <div class="wrap footer-row">
@@ -395,7 +413,7 @@
     </footer>
 
     <script src="assets/js/site.js?v=20261119-play"></script>
-    <script src="assets/js/landing.js?v=20261119-n2" defer></script>
+    <script src="assets/js/landing.js?v=20261121-p7" defer></script>
     <script src="assets/js/ui-motion.js?v=20261102-perf" defer></script>
 </body>
 </html>

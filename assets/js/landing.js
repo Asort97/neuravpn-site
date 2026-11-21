@@ -9,6 +9,9 @@
         const monthly = amount / months;
         return (days === 30 ? "" : "≈") + fmt(monthly) + " в месяц";
     };
+    const perDay = function (amount, days) {
+        return "≈" + (amount / days).toLocaleString("ru-RU", { maximumFractionDigits: 1 }) + " ₽ в день";
+    };
 
     // Header gains a hairline once the page scrolls; one passive listener, rAF-throttled.
     const header = document.getElementById("siteHeader");
@@ -27,6 +30,7 @@
     const summaryAmount = document.getElementById("summaryAmount");
     const summaryOld = document.getElementById("summaryOld");
     const summaryMonth = document.getElementById("summaryMonth");
+    const summaryDay = document.getElementById("summaryDay");
     const prices = {};
     rows.forEach(function (row) {
         prices[row.dataset.plan] = { amount: Number(row.dataset.amount), original: 0, days: Number(row.dataset.days) };
@@ -39,6 +43,12 @@
         if (p.original > p.amount) { old.textContent = fmt(p.original); old.hidden = false; }
         else { old.textContent = ""; old.hidden = true; }
         row.querySelector(".plan-month").textContent = perMonth(p.amount, p.days);
+        // Savings against paying the 30-day plan month by month; shown only when it is worth noticing.
+        const save = row.querySelector(".plan-save");
+        const base = prices["30d"];
+        const months = Math.round(p.days / 30.4);
+        const saved = base && p.days > 30 ? base.amount * months - p.amount : 0;
+        save.textContent = saved >= 100 ? "экономия " + fmt(saved) + " к помесячной оплате" : "";
     }
 
     function renderSummary() {
@@ -50,11 +60,13 @@
         summaryAmount.textContent = fmt(p.amount);
         summaryOld.textContent = p.original > p.amount ? fmt(p.original) : "";
         summaryMonth.textContent = perMonth(p.amount, p.days);
+        if (summaryDay) summaryDay.textContent = "· " + perDay(p.amount, p.days);
     }
 
     document.querySelectorAll("input[name='plan']").forEach(function (input) {
         input.addEventListener("change", renderSummary);
     });
+    rows.forEach(renderRow);
     renderSummary();
 
     function apiBase() {
@@ -183,6 +195,28 @@
         }
         const replay = document.getElementById("schemeReplay");
         if (replay) replay.addEventListener("click", play);
+    }
+
+    // Phone-only sticky CTA: appears once the hero button leaves view, steps aside for the closing CTA and footer.
+    const sticky = document.getElementById("stickyCta");
+    const heroCta = document.getElementById("heroCta");
+    const closing = document.querySelector(".close");
+    const footer = document.querySelector(".site-footer");
+    if (sticky && heroCta && "IntersectionObserver" in window) {
+        const seen = new Map();
+        const link = sticky.querySelector("a");
+        const sync = function () {
+            const heroGone = seen.get(heroCta) === false && heroCta.getBoundingClientRect().bottom < 0;
+            const show = heroGone && !seen.get(closing) && !seen.get(footer);
+            sticky.classList.toggle("is-shown", show);
+            sticky.setAttribute("aria-hidden", show ? "false" : "true");
+            link.tabIndex = show ? 0 : -1;
+        };
+        const io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) { seen.set(entry.target, entry.isIntersecting); });
+            sync();
+        });
+        [heroCta, closing, footer].forEach(function (el) { if (el) io.observe(el); });
     }
 
     // Skeletons wait for GitHub release data; if it never arrives, they leave quietly.
