@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Instruction clip</title>
+<!--
+  Source for the animated instruction clips. render.py opens
+  ?app=happ|incy&device=ios|android|windows|macos|linux&clip=add|connect,
+  calls window.render(t) frame by frame and crops to window.clipCrop.
+  Phone screens follow the apps' store screenshots and Happ's Russian FAQ wording;
+  desktop windows are an approximation of the same apps. Content is illustrative.
+-->
+<style>
+  @font-face { font-family: 'Inter'; font-weight: 400 900; src: url('../../assets/fonts/inter-latin-v20.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+  @font-face { font-family: 'Inter'; font-weight: 400 900; src: url('../../assets/fonts/inter-cyrillic-v20.woff2') format('woff2'); unicode-range: U+0400-045F; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { overflow: hidden; background: #1a100a; }
+  body { font-family: -apple-system, 'SF Pro Text', 'Segoe UI', 'Inter', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  #stage { position: relative; background: radial-gradient(600px 460px at 50% 40%, rgba(201,132,79,.16), transparent 70%), #1a100a; }
+  .phone #stage { width: 560px; height: 1000px; }
+  .desk #stage { width: 1000px; height: 640px; }
+  .finger { position: absolute; z-index: 90; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; background: rgba(255,255,255,.55); box-shadow: 0 0 0 2px rgba(255,255,255,.85), 0 6px 18px rgba(0,0,0,.35); pointer-events: none; opacity: 0; }
+  .desk .finger { width: 22px; height: 22px; margin: -3px 0 0 -3px; border-radius: 0; background: none; box-shadow: none; }
+  .desk .finger::before { content: ""; position: absolute; inset: 0; background: #fff; clip-path: polygon(0 0, 0 78%, 22% 60%, 38% 96%, 52% 90%, 37% 55%, 66% 55%); filter: drop-shadow(0 1px 1px #000); }
+  .ring { position: absolute; z-index: 89; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; border: 3px solid rgba(255,255,255,.9); opacity: 0; }
+  .desk .ring { width: 30px; height: 30px; margin: -15px 0 0 -15px; border-color: rgba(201,132,79,.95); }
+
+  /* device frames */
+  .frame-phone { position: absolute; left: 76px; top: 38px; width: 408px; height: 862px; border-radius: 64px; background: #0c0b0b; padding: 10px; box-shadow: 0 0 0 2px #3a2a20, 0 40px 80px -30px rgba(0,0,0,.9); }
+  .android .frame-phone { border-radius: 44px; }
+  .screen { position: relative; width: 388px; height: 842px; border-radius: 54px; overflow: hidden; }
+  .android .screen { border-radius: 34px; }
+  .island { position: absolute; z-index: 30; left: 50%; top: 11px; width: 120px; height: 34px; margin-left: -60px; border-radius: 20px; background: #000; }
+  .android .island { width: 14px; height: 14px; margin-left: -7px; top: 14px; }
+  .status { position: absolute; z-index: 25; left: 0; right: 0; top: 0; height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 6px 34px 0 42px; font-weight: 600; font-size: 16px; }
+  .android .status { padding: 4px 26px 0 28px; font-size: 14px; font-weight: 500; height: 44px; }
+  .status .r { display: flex; gap: 6px; align-items: center; letter-spacing: 1px; font-size: 11px; }
+  .bat { width: 25px; height: 12px; border-radius: 4px; border: 1.5px solid currentColor; position: relative; }
+  .bat::after { content: ""; position: absolute; inset: 1.5px; right: 5px; border-radius: 2px; background: currentColor; }
+  .frame-win { position: absolute; left: 50px; top: 40px; width: 900px; height: 560px; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 40px 80px -30px rgba(0,0,0,.9); }
+  .titlebar { position: absolute; z-index: 25; left: 0; right: 0; top: 0; height: 36px; display: flex; align-items: center; font-size: 13px; }
+  .windows .titlebar { justify-content: space-between; padding-left: 14px; }
+  .windows .tb-btns { display: flex; height: 100%; }
+  .windows .tb-btns span { width: 46px; display: grid; place-items: center; font-size: 14px; opacity: .8; }
+  .macos .titlebar { padding-left: 14px; gap: 8px; }
+  .macos .lights { display: flex; gap: 8px; }
+  .macos .lights i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+  .macos .ttl { position: absolute; left: 0; right: 0; text-align: center; pointer-events: none; font-weight: 600; }
+  .linux .titlebar { justify-content: space-between; padding: 0 10px 0 16px; font-weight: 600; }
+  .linux .tb-btns { display: flex; gap: 8px; }
+  .linux .tb-btns span { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; }
+
+  .dim { position: absolute; inset: 0; z-index: 40; background: rgba(0,0,0,.42); opacity: 0; }
+  .alert { position: absolute; z-index: 45; left: 50%; top: 50%; width: 272px; margin: -110px 0 0 -136px; border-radius: 16px; background: rgba(242,242,247,.97); color: #000; text-align: center; overflow: hidden; opacity: 0; }
+  .alert .body { padding: 18px 16px 16px; }
+  .alert h4 { font-size: 16px; line-height: 1.3; font-weight: 600; margin-bottom: 6px; }
+  .alert p { font-size: 13px; line-height: 1.35; }
+  .alert .btns { display: grid; grid-template-columns: 1fr 1fr; border-top: .5px solid rgba(60,60,67,.3); }
+  .alert .btns div { padding: 12px 0; font-size: 16px; color: #0a7aff; }
+  .alert .btns div + div { border-left: .5px solid rgba(60,60,67,.3); }
+  .alert .btns .allow { font-weight: 600; }
+  .android .alert { width: 310px; margin-left: -155px; border-radius: 26px; background: #f3edf7; text-align: left; }
+  .android .alert .body { padding: 24px 24px 8px; }
+  .android .alert h4 { font-size: 20px; font-weight: 400; margin-bottom: 14px; color: #1d1b20; }
+  .android .alert p { font-size: 14px; line-height: 1.45; color: #49454f; }
+  .android .alert .btns { display: flex; justify-content: flex-end; gap: 4px; border: 0; padding: 14px 16px 18px; }
+  .android .alert .btns div { padding: 10px 14px; border: 0; border-radius: 20px; font-size: 14px; font-weight: 500; color: #6750a4; }
+  .alert .btns .pressed { background: rgba(0,0,0,.09); }
+  .fade { position: absolute; inset: 0; z-index: 70; background: #000; opacity: 0; }
+
+  /* ---------- Happ ---------- */
+  .happ { position: absolute; inset: 0; background: linear-gradient(160deg, #f6f6f7 0%, #ececee 55%, #f3f3f5 100%); color: #222; }
+  .happ-title { color: #222; background: rgba(255,255,255,.6); }
+  .happ .status { color: #111; }
+  .happ .top { position: absolute; top: 60px; left: 22px; right: 22px; display: flex; justify-content: space-between; color: #333; }
+  .android .happ .top { top: 52px; }
+  .happ .top svg { width: 26px; height: 26px; }
+  .happ .power { position: absolute; left: 50%; top: 150px; width: 210px; height: 210px; margin-left: -105px; border-radius: 50%; background: #f1f1f3; box-shadow: 14px 14px 30px rgba(0,0,0,.08), -12px -12px 28px rgba(255,255,255,.9), inset 0 0 0 1px rgba(0,0,0,.03); display: grid; place-items: center; }
+  .happ .power-in { width: 150px; height: 150px; border-radius: 50%; background: #f4f4f6; box-shadow: inset 6px 6px 14px rgba(0,0,0,.06), inset -6px -6px 14px rgba(255,255,255,.95); display: grid; place-items: center; align-content: center; gap: 6px; }
+  .happ .power svg { width: 44px; height: 44px; color: #c8c8cc; }
+  .happ .orbit { position: absolute; inset: -14px; border-radius: 50%; border: 2px solid transparent; border-top-color: #6c63c7; border-right-color: rgba(108,99,199,.35); opacity: 0; }
+  .happ .state { font-size: 10px; letter-spacing: .12em; color: #6c63c7; opacity: 0; text-align: center; }
+  .happ .timer { font-size: 14px; font-variant-numeric: tabular-nums; color: #555; opacity: 0; text-align: center; margin-top: -4px; }
+  .happ .empty { position: absolute; left: 0; right: 0; bottom: 34px; text-align: center; }
+  .happ .empty p { margin: 0 34px 18px; font-size: 14px; line-height: 1.35; color: #666; }
+  .happ .empty .btns { display: flex; justify-content: center; gap: 12px; }
+  .happ .pill { display: inline-flex; align-items: center; gap: 8px; padding: 13px 20px; border-radius: 26px; background: #fff; box-shadow: 0 6px 18px rgba(0,0,0,.07); color: #6c63c7; font-size: 16px; white-space: nowrap; }
+  .happ .pill svg { width: 18px; height: 18px; }
+  .happ .hide-all { position: absolute; right: 26px; top: 452px; font-size: 11px; color: #888; opacity: 0; }
+  .happ .list { position: absolute; left: 14px; right: 14px; top: 470px; bottom: 26px; border-radius: 20px 20px 34px 34px; background: rgba(255,255,255,.92); box-shadow: 0 -4px 22px rgba(0,0,0,.05); padding: 14px 16px; opacity: 0; }
+  .happ .group { display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px; }
+  .happ .group b { font-weight: 600; font-size: 15px; color: #333; }
+  .happ .group small { display: block; font-size: 10px; color: #aaa; }
+  .happ .group .tools { display: flex; gap: 12px; color: #888; }
+  .happ .group .tools svg { width: 18px; height: 18px; }
+  .happ .row { display: flex; align-items: center; gap: 12px; padding: 11px 6px; border-radius: 12px; }
+  .happ .row.sel { background: rgba(108,99,199,.08); }
+  .happ .row .dot { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #ece9fb; color: #6c63c7; font-size: 12px; font-weight: 700; }
+  .happ .row b { display: block; font-weight: 500; font-size: 15px; color: #222; }
+  .happ .row small { font-size: 11px; color: #9a9a9a; }
+  .happ .row .chev { margin-left: auto; color: #c7c7cc; }
+  .happ .menu { position: absolute; z-index: 35; top: 92px; right: 18px; width: 210px; border-radius: 14px; background: #fff; box-shadow: 0 16px 40px rgba(0,0,0,.18); padding: 6px; opacity: 0; transform-origin: top right; }
+  .happ .menu div { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 9px; font-size: 14px; color: #222; }
+  .happ .menu svg { width: 16px; height: 16px; color: #6c63c7; }
+  .happ .menu .hl { background: #eeecfa; }
+  /* Happ desktop */
+  .desk .happ .top { top: 50px; left: auto; right: 22px; gap: 18px; }
+  .desk .happ .power { left: 210px; top: 150px; }
+  .desk .happ .empty { left: 440px; right: 30px; top: 210px; bottom: auto; }
+  .desk .happ .hide-all { top: 70px; right: auto; left: 450px; }
+  .desk .happ .list { left: 440px; right: 22px; top: 92px; bottom: 22px; border-radius: 16px; }
+
+  /* ---------- INCY ---------- */
+  .incy { position: absolute; inset: 0; background: linear-gradient(180deg, #0f1a14 0%, #0b120e 100%); color: #e8f1ea; }
+  .incy-title { color: #cfdcd2; background: #0c1510; }
+  .incy .status { color: #fff; }
+  .incy .head { position: absolute; top: 66px; left: 20px; right: 20px; display: flex; align-items: center; justify-content: space-between; }
+  .android .incy .head { top: 56px; }
+  .incy .logo { font-weight: 800; font-size: 17px; color: #b6e35c; letter-spacing: .02em; }
+  .incy .logo small { margin-left: 6px; font-weight: 500; font-size: 10px; color: #6f8a76; }
+  .incy .globe { width: 34px; height: 34px; border-radius: 10px; background: #18251d; display: grid; place-items: center; color: #9fb3a5; }
+  .incy .globe svg { width: 18px; height: 18px; }
+  .incy .power { position: absolute; left: 50%; top: 140px; width: 186px; height: 186px; margin-left: -93px; border-radius: 50%; background: #16241b; border: 1.5px solid rgba(182,227,92,.25); display: grid; place-items: center; }
+  .incy .power-in { width: 150px; height: 150px; border-radius: 50%; background: #1b2b20; display: grid; place-items: center; }
+  .incy .power svg { width: 70px; height: 70px; color: #8a978d; }
+  .incy .glow { position: absolute; inset: -10px; border-radius: 50%; border: 3px solid #b6e35c; opacity: 0; }
+  .incy .hint { position: absolute; left: 0; right: 0; top: 346px; text-align: center; font-size: 14px; color: #8a978d; }
+  .incy .timer { position: absolute; left: 0; right: 0; top: 368px; text-align: center; font-size: 13px; font-variant-numeric: tabular-nums; color: #b6e35c; opacity: 0; }
+  .incy .cap { position: absolute; left: 24px; top: 398px; font-size: 10px; letter-spacing: .1em; color: #7d8f82; }
+  .incy .card { position: absolute; left: 18px; right: 18px; top: 416px; height: 224px; border-radius: 16px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.02); padding: 10px; }
+  .incy .empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: #6f8a76; font-size: 13px; line-height: 1.4; }
+  .incy .prov { opacity: 0; }
+  .incy .prov-head { display: flex; align-items: center; gap: 8px; padding: 4px 6px 8px; font-size: 13px; color: #cfdcd2; }
+  .incy .badge { font-size: 10px; padding: 1px 6px; border-radius: 8px; background: rgba(182,227,92,.15); color: #b6e35c; }
+  .incy .srow { display: flex; align-items: center; gap: 12px; padding: 8px 10px; margin-bottom: 6px; border-radius: 12px; border: 1px solid transparent; }
+  .incy .srow.sel { background: rgba(182,227,92,.08); border-color: rgba(182,227,92,.45); }
+  .incy .srow .ic { width: 26px; height: 26px; border-radius: 7px; background: #1d2c22; display: grid; place-items: center; color: #b6e35c; font-size: 11px; font-weight: 700; }
+  .incy .srow b { display: block; font-size: 14px; font-weight: 500; color: #eef5ef; }
+  .incy .srow small { font-size: 10px; color: #b6e35c; }
+  .incy .srow small i { font-style: normal; color: #7d8f82; }
+  .incy .srow .more { margin-left: auto; color: #7d8f82; letter-spacing: 1px; }
+  .incy .actions { position: absolute; left: 18px; right: 18px; top: 652px; display: grid; grid-template-columns: 1fr 1fr 44px; gap: 8px; }
+  .incy .actions div { height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; }
+  .incy .add { background: rgba(182,227,92,.12); color: #b6e35c; }
+  .incy .paste { background: #18251d; color: #9fb3a5; }
+  .incy .scan { background: #18251d; color: #9fb3a5; }
+  .incy .actions svg { width: 16px; height: 16px; }
+  .incy .tabs { position: absolute; left: 34px; right: 34px; bottom: 30px; height: 62px; border-radius: 31px; background: #16211a; border: 1px solid rgba(255,255,255,.06); display: grid; grid-template-columns: repeat(3, 1fr); padding: 5px; }
+  .incy .tabs div { display: grid; place-items: center; align-content: center; gap: 3px; font-size: 10px; color: #8a978d; border-radius: 26px; }
+  .incy .tabs .on { background: rgba(182,227,92,.14); color: #e8f1ea; }
+  .incy .tabs svg { width: 18px; height: 18px; }
+  /* INCY desktop: sidebar + connection pane */
+  .desk .incy .tabs { left: 0; right: auto; top: 36px; bottom: 0; width: 84px; height: auto; border-radius: 0; grid-template-columns: 1fr; grid-template-rows: repeat(3, 70px); align-content: start; padding: 50px 8px 0; border: 0; border-right: 1px solid rgba(255,255,255,.06); }
+  .desk .incy .tabs div { border-radius: 12px; }
+  .desk .incy .head { top: 50px; left: 104px; }
+  .desk .incy .power { left: 290px; top: 150px; }
+  .desk .incy .hint { left: 104px; right: auto; width: 372px; top: 352px; }
+  .desk .incy .timer { left: 104px; right: auto; width: 372px; top: 374px; }
+  .desk .incy .cap { left: 500px; top: 96px; }
+  .desk .incy .card { left: 494px; right: 22px; top: 114px; height: 300px; }
+  .desk .incy .actions { left: 494px; right: 22px; top: 428px; }
+
+  /* ---------- neuravpn (Android client, from neuravpn-client lib/main.dart) ---------- */
+  .neura { position: absolute; inset: 0; background: linear-gradient(135deg, #0a0a0a 0%, #141018 50%, #0a0a0a 100%); color: #fff; font-family: 'Inter', system-ui, sans-serif; }
+  .neura .status { color: #fff; }
+  .neura .bar { position: absolute; top: 50px; left: 16px; right: 16px; display: flex; align-items: center; gap: 10px; }
+  .neura .bar img { width: 38px; height: 38px; object-fit: contain; }
+  .neura .bar b { flex: 1; font-size: 18px; font-weight: 700; letter-spacing: .2px; }
+  .neura .chip { padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08); font-size: 11px; font-weight: 600; color: rgba(255,255,255,.7); }
+  .neura .card { position: absolute; left: 16px; right: 16px; border-radius: 20px; background: #1a1a1a; border: 1px solid rgba(255,255,255,.08); padding: 20px; }
+  .neura .empty { top: 112px; }
+  .neura .empty h5 { font-size: 16px; font-weight: 600; margin-bottom: 16px; }
+  .neura .fbtn, .neura .obtn { height: 44px; border-radius: 22px; display: grid; place-items: center; font-size: 14px; font-weight: 600; }
+  .neura .fbtn { background: #ff3b4f; color: #fff; margin-bottom: 12px; }
+  .neura .obtn { border: 1px solid rgba(255,255,255,.35); color: #ffb3bb; }
+  .neura .conn { opacity: 0; }
+  .neura .tabs-label { position: absolute; top: 104px; left: 0; right: 0; text-align: center; font-size: 14px; font-weight: 600; color: rgba(255,255,255,.7); }
+  .neura .dots { position: absolute; top: 130px; left: 0; right: 0; display: flex; justify-content: center; gap: 8px; }
+  .neura .dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.25); }
+  .neura .dots i:first-child { background: #ef4444; }
+  .neura .main { top: 152px; height: 330px; }
+  .neura .st { display: flex; align-items: center; gap: 10px; font-size: 14px; color: rgba(255,255,255,.7); }
+  .neura .st i { width: 8px; height: 8px; border-radius: 50%; background: #6b7280; }
+  .neura .btn { position: absolute; left: 50%; top: 76px; width: 140px; height: 140px; margin-left: -70px; }
+  .neura .nring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid #6b7280; }
+  .neura .halo { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, rgba(239,68,68,.25) 0%, transparent 70%); opacity: 0; }
+  .neura .core { position: absolute; left: 18px; top: 18px; width: 104px; height: 104px; border-radius: 50%; background: #2a2a2a; display: grid; place-items: center; }
+  .neura .core img { width: 48px; height: 48px; object-fit: contain; filter: brightness(0) invert(1); }
+  .neura .hintn { position: absolute; left: 0; right: 0; top: 236px; text-align: center; font-size: 14px; color: rgba(255,255,255,.54); }
+  .neura .stats { position: absolute; left: 16px; right: 16px; top: 496px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; opacity: 0; }
+  .neura .stats div { border-radius: 20px; background: #1a1a1a; border: 1px solid rgba(255,255,255,.08); padding: 14px; font-size: 13px; color: rgba(255,255,255,.54); }
+  .neura .stats b { display: block; margin-top: 6px; font-size: 18px; color: #fff; }
+  .neura .stats em { font-style: normal; color: #ef4444; }
+  .neura .foot { position: absolute; left: 0; right: 0; top: 600px; text-align: center; font-size: 11px; color: rgba(255,255,255,.38); }
+</style>
+</head>
+<body>
+<div id="stage"><div id="device"></div><div class="ring" id="ring"></div><div class="finger" id="finger"></div></div>
+
+<script>
+(function () {
+  const q = new URLSearchParams(location.search);
+  const app = q.get("app") || "happ";
+  const device = q.get("device") || "ios";
+  const clip = q.get("clip") || "add";
+  const phone = device === "ios" || device === "android";
+  document.documentElement.className = (phone ? "phone " : "desk ") + device;
+
+  const I = {
+    power: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" data-el="picon"><path d="M12 3v8"/><path d="M6.3 6.8a7.5 7.5 0 1 0 11.4 0"/></svg>',
+    gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg>',
+    clip: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 2h6a1 1 0 0 1 1 1v1h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2V3a1 1 0 0 1 1-1Zm0 7v2h6V9H9Zm0 4v2h6v-2H9Z"/></svg>',
+    qr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>',
+    pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/></svg>',
+    refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>',
+    gauge: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 13l3-3"/></svg>',
+    dots: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>',
+    globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>',
+    paste: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="7" width="12" height="14" rx="2"/><path d="M5 17V5a2 2 0 0 1 2-2h8"/></svg>',
+    scan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><path d="M8 12h8"/></svg>',
+    conn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="17" r="2.5"/><path d="M8 7.5l3 7.5M16 7.5l-3 7.5"/></svg>',
+    servers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/></svg>',
+  };
+  const APP = app === "happ" ? "Happ" : app === "neuravpn" ? "neuravpn" : "INCY";
+  const happ = `<div class="happ">
+      ${phone ? '<div class="status"><span>' + (device === "ios" ? "9:41" : "12:30") + '</span><span class="r">●●●● <span class="bat"></span></span></div>' : ""}
+      <div class="top">${phone ? I.gear : ""}<span data-el="plus">${I.plus}</span>${phone ? "" : I.gear}</div>
+      <div class="power" data-el="power"><div class="orbit" data-el="orbit"></div><div class="power-in">${I.power}<div class="state" data-el="state">ПОДКЛЮЧЕНО</div><div class="timer" data-el="timer">00:00:00</div></div></div>
+      <div class="empty" data-el="empty">
+        <p>Чтобы пользоваться приложением, добавьте прокси-сервер или подписку в список серверов.</p>
+        <div class="btns"><span class="pill" data-el="clip">${I.clip}Буфер обмена</span><span class="pill">${I.qr}QR-код</span></div>
+      </div>
+      <div class="hide-all" data-el="hideall">Скрыть всё</div>
+      <div class="list" data-el="list">
+        <div class="group"><div><b>⌃&nbsp; neuravpn</b><small>обновлено сейчас</small></div><div class="tools">${I.refresh}${I.gauge}${I.dots}</div></div>
+        ${["Автовыбор", "Сервер 1", "Сервер 2", "Сервер 3"].map((n, i) => `<div class="row${i ? "" : " sel"}" data-el="r${i + 1}"><span class="dot">N</span><div><b>${n}</b><small>Vless</small></div><span class="chev">›</span></div>`).join("")}
+      </div>
+      <div class="menu" data-el="menu"><div data-el="mclip">${I.clip}Буфер обмена</div><div>${I.qr}QR-код</div><div>${I.pen}Ручной ввод</div></div>
+    </div>`;
+  const incy = `<div class="incy">
+      ${phone ? '<div class="status"><span>' + (device === "ios" ? "9:41" : "12:30") + '</span><span class="r">●●●● <span class="bat"></span></span></div>' : ""}
+      <div class="head"><span class="logo">INCY<small>${phone ? "v4.0" : "v3.9"}</small></span>${phone ? '<span class="globe">' + I.globe + "</span>" : ""}</div>
+      <div class="power" data-el="power"><div class="glow" data-el="glow"></div><div class="power-in">${I.power}</div></div>
+      <div class="hint" data-el="hint">Нажмите для подключения</div>
+      <div class="timer" data-el="timer">00:00:00</div>
+      <div class="cap">ТЕКУЩИЙ ПРОВАЙДЕР</div>
+      <div class="card">
+        <div class="empty" data-el="empty">Нет серверов<br>Добавьте подписку или ключ</div>
+        <div class="prov" data-el="prov"><div class="prov-head">⌄ neuravpn <span class="badge">4</span></div>
+          ${[["Автовыбор", "TCP", "REALITY"], ["Сервер 1", "TCP", "REALITY"], ["Сервер 2", "XHTTP", "TLS"]].map((r, i) => `<div class="srow${i ? "" : " sel"}" data-el="r${i + 1}"><span class="ic">N</span><div><b>${r[0]}</b><small>VLESS <i>· ${r[1]} ·</i> ${r[2]}</small></div><span class="more">···</span></div>`).join("")}
+        </div>
+      </div>
+      <div class="actions"><div class="add">${I.plus}Добавить</div><div class="paste" data-el="paste">${I.paste}Вставить</div><div class="scan">${I.scan}</div></div>
+      <div class="tabs"><div class="on">${I.conn}Подключение</div><div>${I.servers}Серверы</div><div>${I.gear}Настройки</div></div>
+    </div>`;
+  const neura = `<div class="neura">
+      <div class="status"><span>12:30</span><span class="r">●●●● <span class="bat"></span></span></div>
+      <div class="bar"><img src="neura-icon.png" alt=""><b>neuravpn</b><span class="chip" data-el="chip">Отключено</span></div>
+      <div class="card empty" data-el="empty"><h5>Добавьте первое подключение</h5><div class="fbtn">Ввести ключ</div><div class="obtn" data-el="paste">Вставить из буфера обмена</div></div>
+      <div class="conn" data-el="conn">
+        <div class="tabs-label">Подключение</div><div class="dots"><i></i><i></i><i></i></div>
+        <div class="card main"><div class="st"><i data-el="sdot"></i><span data-el="stext">Не подключено</span></div>
+          <div class="btn" data-el="power"><div class="halo" data-el="halo"></div><div class="nring" data-el="nring"></div><div class="core" data-el="core"><img src="neura-logo.png" alt=""></div></div>
+          <div class="hintn" data-el="hint">Нажмите, чтобы подключиться</div></div>
+        <div class="stats" data-el="stats"><div><em>⚡</em> Задержка<b>42 ms</b></div><div>Протокол<b>VLESS / TCP</b></div></div>
+        <div class="foot">neuravpn · Интеллектуальная защита</div>
+      </div>
+    </div>`;
+  const alert = phone ? (device === "ios"
+      ? `<div class="alert" data-el="alert"><div class="body"><h4>«${APP}» запрашивает разрешение на добавление конфигураций VPN</h4><p>Вся сетевая активность на этом iPhone может фильтроваться или отслеживаться при использовании VPN.</p></div><div class="btns"><div class="allow" data-el="allow">Разрешить</div><div>Запретить</div></div></div>`
+      : `<div class="alert" data-el="alert"><div class="body"><h4>Запрос на подключение</h4><p>Приложение «${APP}» пытается подключиться к сети VPN, что позволит ему отслеживать трафик. Подтверждайте, только если доверяете источнику.</p></div><div class="btns"><div>Отмена</div><div class="allow" data-el="allow">ОК</div></div></div>`) : "";
+  const content = (app === "happ" ? happ : app === "neuravpn" ? neura : incy).replace(/<\/div>\s*$/, '<div class="dim" data-el="dim"></div>' + alert + "</div>");
+
+  const dev = document.getElementById("device");
+  if (phone) {
+    dev.innerHTML = `<div class="frame-phone"><div class="screen" id="screen"><div class="island"></div>${content}<div class="fade" data-el="fade"></div></div></div>`;
+  } else {
+    const titleCls = app + "-title";
+    const tb = device === "windows" ? `<div class="titlebar ${titleCls}"><span>${APP}</span><span class="tb-btns"><span>—</span><span>☐</span><span>✕</span></span></div>`
+      : device === "macos" ? `<div class="titlebar ${titleCls}"><span class="lights"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span><span class="ttl">${APP}</span></div>`
+      : `<div class="titlebar ${titleCls}"><span>${APP}</span><span class="tb-btns"><span style="background:rgba(128,128,128,.25)">–</span><span style="background:rgba(128,128,128,.25)">✕</span></span></div>`;
+    dev.innerHTML = `<div class="frame-win" id="screen">${tb}${content}<div class="fade" data-el="fade"></div></div>`;
+  }
+  const screen = document.getElementById("screen");
+  const $ = (n) => screen.querySelector('[data-el="' + n + '"]');
+  const finger = document.getElementById("finger"), ring = document.getElementById("ring");
+  const stageBox = () => document.getElementById("stage").getBoundingClientRect();
+
+  const ease = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  function k(t, f) {
+    if (t <= f[0][0]) return f[0][1];
+    for (let i = 1; i < f.length; i++) if (t <= f[i][0]) { const a = f[i - 1], b = f[i]; return a[1] + (b[1] - a[1]) * ease((t - a[0]) / (b[0] - a[0] || 1)); }
+    return f[f.length - 1][1];
+  }
+  function center(el) { const r = el.getBoundingClientRect(), s = stageBox(); return [r.left + r.width / 2 - s.left, r.top + r.height / 2 - s.top]; }
+  // One pointer gesture: glide in, press, glide away. Desktop shows a cursor and a click ring.
+  function tap(t, target, tIn, tPress, keep) {
+    const [x, y] = center(target);
+    const op = phone ? k(t, [[tIn - .3, 0], [tIn, 1], [tPress + .35, 1], [tPress + .6, keep ? 1 : 0]]) : 1;
+    const dx = k(t, [[tIn - .35, phone ? 60 : 140], [tIn, 0]]), dy = k(t, [[tIn - .35, phone ? 90 : 80], [tIn, 0]]);
+    const s = k(t, [[tPress - .08, 1], [tPress, .82], [tPress + .12, 1]]);
+    finger.style.opacity = op; finger.style.left = (x + dx) + "px"; finger.style.top = (y + dy) + "px";
+    finger.style.transform = "scale(" + s + ")";
+    const rp = Math.max(0, Math.min(1, (t - tPress) / .45));
+    ring.style.left = x + "px"; ring.style.top = y + "px";
+    ring.style.opacity = t >= tPress ? (1 - rp) * .9 : 0; ring.style.transform = "scale(" + (1 + rp * 1.2) + ")";
+    return t >= tPress - .05 && t <= tPress + .2;
+  }
+  const set = (el, o) => el && Object.assign(el.style, o);
+  const clock = (sec) => "00:00:" + String(Math.max(0, Math.floor(sec))).padStart(2, "0");
+  const alertOn = (t) => { const al = k(t, [[1.1, 0], [1.3, 1], [2.25, 1], [2.45, 0]]); set($("dim"), { opacity: al }); set($("alert"), { opacity: al, transform: "scale(" + (1.12 - .12 * Math.min(1, al)) + ")" }); };
+
+  function happAdd(t) {
+    let pressed;
+    if (phone) { pressed = tap(t, $("clip"), .75, 1.15); $("clip").style.background = pressed ? "#eceaf8" : "#fff"; }
+    else {
+      if (t < .95) tap(t, $("plus"), .55, .8); else { pressed = tap(t, $("mclip"), 1.2, 1.4); }
+      const m = k(t, [[.85, 0], [1.0, 1], [1.45, 1], [1.6, 0]]);
+      set($("menu"), { opacity: m, transform: "scale(" + (.94 + .06 * m) + ")" });
+      $("mclip").classList.toggle("hl", t > 1.1 && t < 1.6);
+    }
+    const s0 = phone ? 1.3 : 1.55;
+    const shown = k(t, [[s0, 0], [s0 + .45, 1]]);
+    set($("empty"), { opacity: 1 - shown, transform: "translateY(" + shown * 20 + "px)" });
+    set($("list"), { opacity: shown, transform: phone ? "translateY(" + (1 - shown) * 340 + "px)" : "translateX(" + (1 - shown) * 40 + "px)" });
+    $("hideall").style.opacity = shown;
+    ["r1", "r2", "r3", "r4"].forEach((r, i) => { const v = k(t, [[s0 + .25 + i * .08, 0], [s0 + .55 + i * .08, 1]]); set($(r), { opacity: v, transform: "translateY(" + (1 - v) * 12 + "px)" }); });
+    $("fade").style.opacity = k(t, [[4.2, 0], [4.6, 1]]);
+  }
+  function happConnect(t) {
+    set($("empty"), { opacity: 0 }); set($("list"), { opacity: 1 }); $("hideall").style.opacity = 1;
+    let pp = false, pa = false;
+    const dialog = device !== "ios" && device !== "android" ? false : true;
+    if (!dialog || t < 1.4) pp = tap(t, $("power"), .6, .95, !dialog); else pa = tap(t, $("allow"), 1.85, 2.15);
+    $("power").style.transform = "scale(" + (pp ? .97 : 1) + ")";
+    if (dialog) { alertOn(t); $("allow").classList.toggle("pressed", pa); }
+    const t0 = dialog ? 2.5 : 1.1;
+    set($("orbit"), { opacity: k(t, [[t0, 0], [t0 + .1, 1], [t0 + .7, 1], [t0 + .85, 0]]), transform: "rotate(" + (t - t0) * 540 + "deg)" });
+    const on = k(t, [[t0 + .7, 0], [t0 + 1, 1]]);
+    $("picon").style.color = "rgb(" + [200 - 92 * on, 200 - 101 * on, 204 - 5 * on].map(Math.round).join(",") + ")";
+    set($("state"), { opacity: on }); set($("timer"), { opacity: on });
+    $("timer").textContent = clock(t - t0 - .8);
+    $("power").style.boxShadow = on > .5 ? "14px 14px 30px rgba(0,0,0,.08), -12px -12px 28px rgba(255,255,255,.9), 0 0 0 2px rgba(108,99,199,.35)" : "";
+  }
+  function incyAdd(t) {
+    const pressed = tap(t, $("paste"), .75, 1.15);
+    $("paste").style.background = pressed ? "#22342a" : "#18251d";
+    const shown = k(t, [[1.3, 0], [1.7, 1]]);
+    $("empty").style.opacity = 1 - shown; $("prov").style.opacity = shown;
+    ["r1", "r2", "r3"].forEach((r, i) => { const v = k(t, [[1.45 + i * .09, 0], [1.8 + i * .09, 1]]); set($(r), { opacity: v, transform: "translateY(" + (1 - v) * 12 + "px)" }); });
+    $("fade").style.opacity = k(t, [[4.2, 0], [4.6, 1]]);
+  }
+  function incyConnect(t) {
+    $("empty").style.opacity = 0; $("prov").style.opacity = 1;
+    let pp = false, pa = false;
+    const dialog = phone;
+    if (!dialog || t < 1.4) pp = tap(t, $("power"), .6, .95, !dialog); else pa = tap(t, $("allow"), 1.85, 2.15);
+    $("power").style.transform = "scale(" + (pp ? .97 : 1) + ")";
+    if (dialog) { alertOn(t); $("allow").classList.toggle("pressed", pa); }
+    const t0 = dialog ? 2.5 : 1.1;
+    const connecting = k(t, [[t0, 0], [t0 + .1, 1], [t0 + .7, 1], [t0 + .8, 0]]);
+    const on = k(t, [[t0 + .7, 0], [t0 + 1, 1]]);
+    const pulse = connecting * (.5 + .5 * Math.sin((t - t0) * 14));
+    set($("glow"), { opacity: Math.max(pulse * .7, on), transform: "scale(" + (1 + pulse * .04) + ")" });
+    $("picon").style.color = on > .5 ? "#b6e35c" : "#8a978d";
+    $("hint").textContent = on > .5 ? "Подключено" : t > t0 ? "Подключение…" : "Нажмите для подключения";
+    $("hint").style.color = on > .5 ? "#cfe9a6" : "#8a978d";
+    set($("timer"), { opacity: on }); $("timer").textContent = clock(t - t0 - .8);
+  }
+
+  function neuraAdd(t) {
+    const pressed = tap(t, $("paste"), .75, 1.15);
+    $("paste").style.background = pressed ? "rgba(255,59,79,.14)" : "transparent";
+    const shown = k(t, [[1.3, 0], [1.75, 1]]);
+    set($("empty"), { opacity: 1 - shown, transform: "translateY(" + shown * -12 + "px)" });
+    set($("conn"), { opacity: shown, transform: "translateY(" + (1 - shown) * 16 + "px)" });
+    $("fade").style.opacity = k(t, [[4.2, 0], [4.6, 1]]);
+  }
+  function neuraConnect(t) {
+    $("empty").style.opacity = 0; $("conn").style.opacity = 1;
+    let pp = false, pa = false;
+    if (t < 1.4) pp = tap(t, $("power"), .6, .95); else pa = tap(t, $("allow"), 1.85, 2.15);
+    alertOn(t); $("allow").classList.toggle("pressed", pa);
+    const t0 = 2.5;
+    const connecting = t > t0 && t < t0 + .9;
+    const on = k(t, [[t0 + .8, 0], [t0 + 1.1, 1]]);
+    const pulse = connecting ? 1 + .04 * Math.sin((t - t0) * 9) : 1;
+    $("power").style.transform = "scale(" + ((pp ? .97 : 1) * pulse) + ")";
+    const ring = $("nring");
+    ring.style.borderColor = on > .5 ? "#ef4444" : connecting ? "#fbbf24" : "#6b7280";
+    if (connecting) { ring.style.borderTopColor = "transparent"; ring.style.transform = "rotate(" + (t - t0) * 400 + "deg)"; } else ring.style.transform = "";
+    $("halo").style.opacity = on;
+    $("core").style.background = on > .5 ? "#ef4444" : "#2a2a2a";
+    $("sdot").style.background = on > .5 ? "#ef4444" : connecting ? "#fbbf24" : "#6b7280";
+    $("stext").textContent = on > .5 ? "Подключено" : connecting ? "Подключение..." : "Не подключено";
+    $("hint").textContent = on > .5 ? "Соединение защищено" : connecting ? "Устанавливается защищённое соединение" : "Нажмите, чтобы подключиться";
+    $("chip").textContent = on > .5 ? "Подключено" : "Отключено";
+    $("chip").style.color = on > .5 ? "#ef4444" : "rgba(255,255,255,.7)";
+    set($("stats"), { opacity: k(t, [[t0 + 1.1, 0], [t0 + 1.5, 1]]) });
+  }
+
+  const fns = { "happ-add": happAdd, "happ-connect": happConnect, "incy-add": incyAdd, "incy-connect": incyConnect, "neuravpn-add": neuraAdd, "neuravpn-connect": neuraConnect };
+  const f = fns[app + "-" + clip];
+  const dialogClip = clip === "connect" && phone;
+  window.clipDuration = clip === "add" ? 4.6 : dialogClip ? 5.4 : 4.2;
+  // Frame each step tightly: the area where the action happens, at 560x760 on phones.
+  window.clipCrop = phone
+    ? (clip === "add" ? { x: 0, y: app === "neuravpn" ? 40 : 210, width: 560, height: 760 } : { x: 0, y: 60, width: 560, height: 760 })
+    : { x: 30, y: 20, width: 940, height: 600 };
+  window.render = function (t) { f(t); return true; };
+  window.render(0);
+})();
+</script>
+</body>
+</html>

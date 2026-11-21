@@ -71,11 +71,12 @@ def main():
                     page.wait_for_function("document.querySelector('video').readyState >= 2")
                     page.wait_for_timeout(200)
                     assert videos.first.evaluate("v => !v.paused")
-                    videos.last.scroll_into_view_if_needed()
-                    page.wait_for_timeout(300)
-                    if videos.first.evaluate("v => v.getBoundingClientRect().bottom > 0 && v.getBoundingClientRect().top < innerHeight"):
-                        page.evaluate("scrollTo(0, 0)")
-                        page.wait_for_timeout(300)
+                    # Move the first video fully out of view (layout independent), then expect it paused.
+                    page.evaluate("""() => { const v = document.querySelector('video'); const r = v.getBoundingClientRect();
+                        document.body.style.paddingBottom = innerHeight + 'px';
+                        scrollTo(0, scrollY + r.bottom + 40); }""")
+                    page.wait_for_timeout(400)
+                    assert videos.first.evaluate("v => v.getBoundingClientRect().bottom <= 0")
                     assert videos.first.evaluate("v => v.paused")
                     videos.last.scroll_into_view_if_needed()
                     page.emulate_media(reduced_motion="reduce")
