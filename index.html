@@ -12,7 +12,7 @@
     <link rel="preload" href="assets/fonts/tenor-cyrillic-v21.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/inter-cyrillic-v20.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/art/mark.webp" as="image" type="image/webp" fetchpriority="high">
-    <link rel="stylesheet" href="assets/css/landing.css?v=20261121-p7">
+    <link rel="stylesheet" href="assets/css/landing.css?v=20261122-s3">
     <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
@@ -27,7 +27,6 @@
             </filter>
             <symbol id="i-send" viewBox="0 0 24 24"><path d="M21.5 3.5L2.8 10.9c-.9.4-.9 1.6.1 1.9l4.6 1.5 1.7 5.4c.3.9 1.4 1.1 2 .4l2.6-2.7 4.6 3.4c.7.5 1.7.1 1.9-.7L22.9 4.9c.2-1-.5-1.8-1.4-1.4zM9.2 14l8.6-6.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol>
             <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-            <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
         </defs>
     </svg>
 
@@ -38,7 +37,7 @@
                 <img class="brand-word" src="assets/art/wordmark.webp" width="480" height="150" alt="">
             </a>
             <nav class="site-nav" aria-label="Разделы">
-                <a href="#how">Как это работает</a>
+                <a href="#start">Как подключить</a>
                 <a href="#plans">Тарифы</a>
                 <a href="#app">Приложение</a>
                 <a href="#faq">Вопросы</a>
@@ -117,9 +116,24 @@
                                 </mask>
                             </defs>
                             <image href="assets/art/mark.webp" width="1100" height="1100" mask="url(#drawMask)"/>
+                            <g class="story" id="story" aria-hidden="true">
+                                <defs>
+                                    <mask id="blockedMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1100" height="1100">
+                                        <path class="story-blocked-draw" d="M312 372C350 362 390 352 428 344" pathLength="1"/>
+                                    </mask>
+                                </defs>
+                                <image class="story-phone" href="assets/art/icon-phone.webp" x="140" y="330" width="130" height="130"/>
+                                <path class="story-blocked" d="M312 372C350 362 390 352 428 344" mask="url(#blockedMask)" filter="url(#crayon)"/>
+                                <g class="story-wall"><image href="assets/art/icon-wall.webp" x="418" y="250" width="168" height="168"/></g>
+                                <text class="story-note story-note-wall" x="400" y="226" text-anchor="middle">напрямую — стена</text>
+                                <text class="story-note story-note-route" x="590" y="1030" text-anchor="middle">через neuravpn</text>
+                                <image class="story-dest story-dest-1" href="assets/art/icon-globe.webp" x="752" y="277" width="156" height="156"/>
+                                <image class="story-dest story-dest-2" href="assets/art/icon-play.webp" x="752" y="277" width="156" height="156"/>
+                                <image class="story-dest story-dest-3" href="assets/art/icon-chat.webp" x="752" y="277" width="156" height="156"/>
+                            </g>
                             <circle class="cat-glow" id="catGlow" cx="830" cy="355" r="140" filter="url(#crayon)"/>
                             <circle class="signal" id="signal" r="17" cx="0" cy="0">
-                                <animateMotion id="signalMotion" dur="0.95s" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.65 0 0.35 1" path="M360 885L565 680L830 355"/>
+                                <animateMotion id="signalMotion" dur="1.4s" begin="indefinite" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.45 0 0.35 1" path="M205 395L290 470L480 620L565 680L630 600L722 488L830 355"/>
                             </circle>
                         </svg>
                     </div>
@@ -127,64 +141,6 @@
             </div>
         </section>
 
-        <section id="how" class="section" data-landing="true" aria-labelledby="howTitle">
-            <div class="wrap">
-                <div class="section-head">
-                    <h2 id="howTitle">Блокировку не ломаем, а&nbsp;обходим</h2>
-                    <p class="lead">Напрямую запрос упирается в стену. С neuravpn он идёт через нашу сеть и доходит до нужного сайта.</p>
-                </div>
-                <div class="sheet scheme" id="scheme">
-                    <svg class="scheme-desktop" viewBox="0 0 1200 440" role="img" aria-label="Схема: напрямую запрос с телефона упирается в блокировку, через neuravpn он проходит к сайтам, видео и мессенджерам">
-                        <defs>
-                            <mask id="blockedMaskD" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="440" class="route-blocked-mask">
-                                <path d="M195 250C300 260 400 300 470 312" pathLength="1"/>
-                            </mask>
-                        </defs>
-                        <g filter="url(#crayon)">
-                            <path class="route-blocked" d="M195 250C300 260 400 300 470 312" mask="url(#blockedMaskD)"/>
-                            <path class="route" pathLength="1" d="M195 200C300 110 420 70 518 68"/>
-                            <path class="route" pathLength="1" d="M690 66C820 66 900 85 1003 85"/>
-                            <path class="route" pathLength="1" d="M690 72C830 92 900 220 1003 220"/>
-                            <path class="route" pathLength="1" d="M690 78C840 122 880 355 1003 355"/>
-                        </g>
-                        <image class="icon" href="assets/art/icon-phone.webp" x="40" y="150" width="150" height="150"/>
-                        <g class="wall"><image class="icon" href="assets/art/icon-wall.webp" x="470" y="240" width="150" height="150"/></g>
-                        <image href="assets/art/mark.webp" x="500" y="-10" width="190" height="190"/>
-                        <image class="icon dest dest-1" href="assets/art/icon-globe.webp" x="1010" y="20" width="130" height="130"/>
-                        <image class="icon dest dest-2" href="assets/art/icon-play.webp" x="1010" y="155" width="130" height="130"/>
-                        <image class="icon dest dest-3" href="assets/art/icon-chat.webp" x="1010" y="290" width="130" height="130"/>
-                    </svg>
-                    <svg class="scheme-mobile" viewBox="0 0 400 690" role="img" aria-label="Схема: напрямую запрос с телефона упирается в блокировку, через neuravpn он проходит к сайтам, видео и мессенджерам">
-                        <defs>
-                            <mask id="blockedMaskM" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="690" class="route-blocked-mask">
-                                <path d="M140 92C200 110 240 150 258 182" pathLength="1"/>
-                            </mask>
-                        </defs>
-                        <g filter="url(#crayon)">
-                            <path class="route-blocked" d="M140 92C200 110 240 150 258 182" mask="url(#blockedMaskM)"/>
-                            <path class="route" pathLength="1" d="M85 140C80 230 110 330 140 362"/>
-                            <path class="route" pathLength="1" d="M245 388C230 470 90 480 70 558"/>
-                            <path class="route" pathLength="1" d="M248 390C240 470 205 500 200 558"/>
-                            <path class="route" pathLength="1" d="M252 388C290 470 330 500 330 558"/>
-                        </g>
-                        <image class="icon" href="assets/art/icon-phone.webp" x="30" y="20" width="110" height="110"/>
-                        <g class="wall"><image class="icon" href="assets/art/icon-wall.webp" x="230" y="150" width="120" height="120"/></g>
-                        <image href="assets/art/mark.webp" x="110" y="300" width="180" height="180"/>
-                        <image class="icon dest dest-1" href="assets/art/icon-globe.webp" x="20" y="560" width="100" height="100"/>
-                        <image class="icon dest dest-2" href="assets/art/icon-play.webp" x="150" y="560" width="100" height="100"/>
-                        <image class="icon dest dest-3" href="assets/art/icon-chat.webp" x="280" y="560" width="100" height="100"/>
-                    </svg>
-                    <div class="scheme-legend">
-                        <p class="is-blocked"><i aria-hidden="true"></i>Напрямую: сайт заблокирован</p>
-                        <p class="is-route"><i aria-hidden="true"></i>Через neuravpn: сайты, видео и мессенджеры открываются</p>
-                        <button class="btn btn-ghost btn-sm scheme-replay" id="schemeReplay" type="button">
-                            <svg aria-hidden="true"><use href="#i-replay"/></svg>
-                            Показать ещё раз
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </section>
 
         <section id="start" class="section" data-landing="true" aria-labelledby="startTitle">
             <div class="wrap">
@@ -398,7 +354,7 @@
         <p><span class="note">5 дней</span> бесплатно</p>
         <a class="btn btn-copper btn-sm" href="https://t.me/neuravpn_bot?start=ad_site_sticky" target="_blank" rel="noopener noreferrer" tabindex="-1">
             <svg aria-hidden="true"><use href="#i-send"/></svg>
-            Получить<span class="sticky-long"> в Telegram</span>
+            Получить<span class="sticky-long">в Telegram</span>
         </a>
     </div>
 
@@ -413,7 +369,7 @@
     </footer>
 
     <script src="assets/js/site.js?v=20261119-play"></script>
-    <script src="assets/js/landing.js?v=20261121-p7" defer></script>
+    <script src="assets/js/landing.js?v=20261122-s3" defer></script>
     <script src="assets/js/ui-motion.js?v=20261102-perf" defer></script>
 </body>
 </html>

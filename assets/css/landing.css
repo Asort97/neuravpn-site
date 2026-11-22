@@ -179,33 +179,39 @@ h3 { font-size: 1.375rem; line-height: 1.2; }
 .section-head { display: grid; gap: 16px; margin-bottom: clamp(36px, 5vw, 56px); max-width: 720px; }
 .sheet { background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius); box-shadow: var(--sheet-shadow); }
 
-/* Bypass scheme */
-.scheme { position: relative; padding: clamp(20px, 3vw, 40px); }
-.scheme > svg { width: 100%; height: auto; overflow: visible; }
-.scheme .icon { transition: opacity 400ms var(--ease-out); }
-.scheme-legend { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; margin-top: 14px; padding-top: 18px; border-top: 1px solid var(--rule); }
-.scheme-legend p { display: flex; align-items: center; gap: 12px; color: var(--chalk-2); font-size: 0.9375rem; }
-.scheme-legend i { flex: none; width: 34px; height: 0; border-top: 3px solid currentColor; border-radius: 3px; }
-.scheme-legend .is-blocked i { color: var(--chalk-3); border-top-style: dashed; }
-.scheme-legend .is-route i { color: var(--copper); }
-.scheme-replay { margin-left: auto; }
-.route-blocked { fill: none; stroke: var(--chalk-3); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 2 16; }
-.route-blocked-mask path { fill: none; stroke: #fff; stroke-width: 14; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
-.route { fill: none; stroke: var(--copper); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
-.scheme .wall { transform-box: fill-box; transform-origin: center; }
-.scheme.is-armed:not(.is-playing) .route,
-.scheme.is-armed:not(.is-playing) .route-blocked-mask path { stroke-dashoffset: 1; }
-.scheme.is-armed:not(.is-playing) .dest { opacity: 0.25; }
-.scheme.is-playing .route-blocked-mask path { animation: draw-in 700ms var(--ease-draw) 150ms backwards; }
-.scheme.is-playing .wall { animation: wall-hit 420ms var(--ease-out) 850ms both; }
-.scheme.is-playing .route { animation: draw-in 1300ms var(--ease-draw) 1250ms backwards; }
-.scheme.is-playing .dest { animation: dest-on 500ms var(--ease-out) backwards; }
-.scheme.is-playing .dest-1 { animation-delay: 2350ms; }
-.scheme.is-playing .dest-2 { animation-delay: 2500ms; }
-.scheme.is-playing .dest-3 { animation-delay: 2650ms; }
-@keyframes wall-hit { 0% { transform: translateX(0); } 25% { transform: translateX(-6px) rotate(-2deg); } 55% { transform: translateX(5px) rotate(1.5deg); } 100% { transform: none; } }
-@keyframes dest-on { from { opacity: 0.25; } to { opacity: 1; } }
-.scheme-mobile { display: none; }
+/* Hero story: direct route hits a wall, the signal detours through the network into the cat. */
+.story > * { opacity: 0; }
+.story-blocked { fill: none; stroke: var(--chalk-3); stroke-width: 9; stroke-linecap: round; stroke-dasharray: 3 22; }
+.story-blocked-draw { fill: none; stroke: #fff; stroke-width: 24; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.story-wall { transform-box: fill-box; transform-origin: center bottom; }
+.story-note { font: 600 62px/1 var(--font-note); fill: var(--chalk-2); }
+.story-note-route { fill: var(--copper-hi); }
+.story-dest { transform-box: fill-box; transform-origin: center; }
+.stage.is-story .story-phone { animation: story-phone 6.2s linear both; }
+.stage.is-story .story-blocked { animation: story-hold 6.2s linear both; }
+.stage.is-story .story-blocked-draw { animation: story-line 6.2s linear both; }
+.stage.is-story .story-wall { animation: story-wall 6.2s linear both; }
+.stage.is-story .story-note-wall { animation: story-note-wall 6.2s linear both; }
+.stage.is-story .story-note-route { animation: story-note-route 6.2s linear both; }
+.stage.is-story .story-dest-1 { animation: story-dest-1 6.2s linear both; }
+.stage.is-story .story-dest-2 { animation: story-dest-2 6.2s linear both; }
+.stage.is-story .story-dest-3 { animation: story-dest-3 6.2s linear both; }
+@keyframes story-phone { 0% { opacity: 0; } 5%, 90% { opacity: 1; } 97%, 100% { opacity: 0; } }
+@keyframes story-hold { 0%, 3% { opacity: 0; } 4%, 90% { opacity: 1; } 97%, 100% { opacity: 0; } }
+@keyframes story-line { 0%, 4% { stroke-dashoffset: 1; } 15%, 100% { stroke-dashoffset: 0; } }
+@keyframes story-wall {
+  0%, 13% { opacity: 0; transform: translateY(14px) scale(.9); }
+  16% { opacity: 1; transform: none; }
+  18% { transform: translateX(-8px) rotate(-3deg); }
+  21% { transform: translateX(6px) rotate(2deg); }
+  24%, 90% { opacity: 1; transform: none; }
+  97%, 100% { opacity: 0; transform: none; }
+}
+@keyframes story-note-wall { 0%, 15% { opacity: 0; } 20%, 90% { opacity: 1; } 97%, 100% { opacity: 0; } }
+@keyframes story-note-route { 0%, 24% { opacity: 0; } 30%, 90% { opacity: 1; } 97%, 100% { opacity: 0; } }
+@keyframes story-dest-1 { 0%, 46% { opacity: 0; transform: scale(.6); } 50% { opacity: 1; transform: none; } 58% { opacity: 1; } 61%, 100% { opacity: 0; } }
+@keyframes story-dest-2 { 0%, 59% { opacity: 0; transform: scale(.6); } 63% { opacity: 1; transform: none; } 71% { opacity: 1; } 74%, 100% { opacity: 0; } }
+@keyframes story-dest-3 { 0%, 72% { opacity: 0; transform: scale(.6); } 76% { opacity: 1; transform: none; } 90% { opacity: 1; } 97%, 100% { opacity: 0; } }
 
 /* Steps */
 .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 40px); list-style: none; }
@@ -348,9 +354,6 @@ h3 { font-size: 1.375rem; line-height: 1.2; }
     .hero-actions { display: grid; grid-template-columns: 1fr; }
     .hero-actions .btn { width: 100%; }
     .hero-actions .text-link { margin: 6px 0 0; justify-self: center; }
-    .scheme-desktop { display: none; }
-    .scheme-mobile { display: block; max-width: 360px; margin: 0 auto; }
-    .scheme-replay { margin-left: 0; }
     .steps { grid-template-columns: 1fr; gap: 36px; }
     .step-art { max-width: 320px; }
     .plan-list { gap: 10px; }
@@ -383,7 +386,7 @@ h3 { font-size: 1.375rem; line-height: 1.2; }
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
-    .js .draw path, .js .draw circle, .js .draw-done, .scheme.is-playing * { animation: none !important; }
+    .js .draw path, .js .draw circle, .js .draw-done, .stage.is-story * { animation: none !important; }
     .stage-tilt { transform: none !important; }
     .skel:empty::after { display: none; }
 }

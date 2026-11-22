@@ -123,34 +123,42 @@
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-    // Hero: a copper signal runs along the drawn network into the cat node.
-    // It plays once when the drawing finishes and again whenever the visitor reaches for the main action.
+    // Hero story (6.2 s): the direct route from the phone hits a wall, then a copper signal
+    // detours through the drawn network into the cat, where sites, video and chats open.
+    const stage = document.getElementById("stage");
     const signal = document.getElementById("signal");
     const motion = document.getElementById("signalMotion");
     const glow = document.getElementById("catGlow");
-    let signalBusy = false;
-    function runSignal() {
-        if (!signal || !motion || typeof motion.beginElement !== "function" || reduced.matches || document.hidden || signalBusy) return;
-        signalBusy = true;
-        signal.classList.add("is-running");
-        motion.beginElement();
+    let storyBusy = false;
+    function runStory() {
+        if (!stage || !signal || !motion || typeof motion.beginElement !== "function" || reduced.matches || document.hidden || storyBusy) return;
+        storyBusy = true;
+        stage.classList.remove("is-story");
+        void stage.getBoundingClientRect();
+        stage.classList.add("is-story");
+        window.setTimeout(function () {
+            signal.classList.add("is-running");
+            motion.beginElement();
+        }, 1500);
         window.setTimeout(function () {
             signal.classList.remove("is-running");
             glow.classList.remove("is-on");
             void glow.getBoundingClientRect();
             glow.classList.add("is-on");
-            window.setTimeout(function () { signalBusy = false; }, 500);
-        }, 950);
+        }, 2900);
+        window.setTimeout(function () {
+            stage.classList.remove("is-story");
+            storyBusy = false;
+        }, 6300);
     }
-    if (signal) {
-        window.setTimeout(runSignal, 2300);
+    if (stage && signal) {
+        window.setTimeout(runStory, 2300);
         const cta = document.getElementById("heroCta");
         if (cta) {
-            cta.addEventListener("pointerenter", runSignal);
-            cta.addEventListener("focus", runSignal);
+            cta.addEventListener("pointerenter", runStory);
+            cta.addEventListener("focus", runStory);
         }
-        const stage = document.getElementById("stage");
-        if (stage) stage.addEventListener("click", runSignal);
+        stage.addEventListener("click", runStory);
     }
 
     // Hero: the drawing tilts toward a fine pointer. Transform only; one rAF per move.
@@ -174,27 +182,6 @@
             px = 0; py = 0;
             if (!frame) frame = window.requestAnimationFrame(apply);
         });
-    }
-
-    // Bypass scheme: plays once when it scrolls into view; the replay button runs it again.
-    const scheme = document.getElementById("scheme");
-    if (scheme) {
-        const play = function () {
-            scheme.classList.remove("is-playing");
-            void scheme.getBoundingClientRect();
-            scheme.classList.add("is-playing");
-        };
-        if ("IntersectionObserver" in window && !reduced.matches) {
-            scheme.classList.add("is-armed");
-            const io = new IntersectionObserver(function (entries) {
-                entries.forEach(function (entry) {
-                    if (entry.isIntersecting) { play(); io.disconnect(); }
-                });
-            }, { threshold: 0.45 });
-            io.observe(scheme);
-        }
-        const replay = document.getElementById("schemeReplay");
-        if (replay) replay.addEventListener("click", play);
     }
 
     // Phone-only sticky CTA: appears once the hero button leaves view, steps aside for the closing CTA and footer.
