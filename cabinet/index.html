@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#1a100a">
   <link rel="preload" href="../assets/fonts/tenor-cyrillic-v21.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/inter-cyrillic-v20.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../assets/css/cabinet-night.css?v=20261121-1">
+  <link rel="stylesheet" href="../assets/css/cabinet-night.css?v=20261204-qr">
 </head>
 <body>
   <div class="container cabinet-shell">
@@ -108,6 +108,9 @@
               <textarea id="subLink" class="hidden" readonly placeholder="Ссылка появится после загрузки"></textarea>
               <div class="secret-actions">
                 <button id="copySubBtn" class="btn btn-primary" type="button">Скопировать ключ</button>
+                <button id="qrSubBtn" class="btn btn-secondary qr-button" type="button" aria-haspopup="dialog" aria-label="Показать QR-код ключа">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3V3Zm2 2v4h4V5H5Zm8-2h8v8h-8V3Zm2 2v4h4V5h-4ZM3 13h8v8H3v-8Zm2 2v4h4v-4H5Zm1-9h2v2H6V6Zm10 0h2v2h-2V6ZM6 16h2v2H6v-2Zm7-3h2v2h-2v-2Zm2 2h2v2h-2v-2Zm2-2h4v2h-4v-2Zm-4 4h2v4h-2v-4Zm4 0h2v2h-2v-2Zm2 2h2v2h-2v-2Zm-2 2h2v2h-2v-2Z"/></svg>QR
+                </button>
                 <a id="openSubBtn" class="btn btn-secondary" href="#" target="_blank" rel="noopener noreferrer">Открыть</a>
               </div>
             </div>
@@ -118,7 +121,7 @@
             <span class="referral-copy">
               <strong>Пригласи друга</strong>
               <span>получи 15 дней бесплатно</span>
-              <small>когда друг подтвердит подписку на наш канал</small>
+              <small>когда друг оплатит подписку. ему — скидка 20%</small>
             </span>
             <span class="referral-reward" aria-hidden="true"><strong>+15</strong><span>дней</span></span>
             <span class="referral-arrow" aria-hidden="true">›</span>
@@ -239,6 +242,16 @@
     <ul id="deviceList" class="device-list" aria-busy="false"></ul>
     <button id="reissueSubscriptionBtn" class="link-button hidden" type="button"><span class="ui-icon icon-refresh" aria-hidden="true"></span>Перевыпустить подписку</button>
   </dialog>
+  <dialog id="qrDialog" class="account-dialog qr-dialog" aria-labelledby="qrTitle" aria-describedby="qrHint">
+    <div class="dialog-heading">
+      <h2 id="qrTitle">QR-код ключа</h2>
+      <div class="dialog-tools">
+        <button id="closeQrBtn" class="icon-button" type="button" title="Закрыть" aria-label="Закрыть QR-код"><span class="ui-icon icon-close" aria-hidden="true"></span></button>
+      </div>
+    </div>
+    <div id="qrBox" class="qr-box" role="img" aria-label="QR-код ссылки подписки"></div>
+    <p id="qrHint" class="muted">Отсканируйте в приложении на другом устройстве: в Happ, INCY или NeuraVPN нажмите «+» и выберите сканирование QR. Не показывайте код другим людям — это ваш личный ключ.</p>
+  </dialog>
   <dialog id="reissueDialog" class="account-dialog confirm-device-dialog" aria-labelledby="reissueTitle" aria-describedby="reissueTerms">
     <h2 id="reissueTitle">Перевыпустить подписку?</h2>
     <p id="reissueTerms" class="muted">Старые ссылки и ключи перестанут работать. На всех своих устройствах нужно будет добавить новую ссылку. Оплаченные дни и лимит сохранятся.</p>
@@ -292,7 +305,8 @@
   <script src="../assets/vendor/telegram-web-app.js?v=20261029" defer></script>
   <script src="../assets/js/subscription-state.js?v=20261021-status" defer></script>
   <script src="../assets/js/cabinet-features.js?v=20261113-global-sales" defer></script>
-  <script src="../assets/js/cabinet.js?v=20261119-n2" defer></script>
+  <script src="../assets/vendor/qrcode-generator.js?v=2.0.4" defer></script>
+  <script src="../assets/js/cabinet.js?v=20261204-qr" defer></script>
   <script src="../assets/js/ui-motion.js?v=20261102-perf" defer></script>
 </body>
 </html>

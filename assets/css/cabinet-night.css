@@ -186,7 +186,13 @@ input:focus, textarea:focus { outline: none; box-shadow: inset 0 0 0 1px var(--c
 .state-pill { flex: none; padding: 5px 11px; border-radius: 999px; font-size: 0.8125rem; font-weight: 600; color: var(--chalk-3); box-shadow: inset 0 0 0 1px var(--rule-strong); }
 .state-pill.is-active { color: var(--ok); box-shadow: inset 0 0 0 1px rgba(156, 199, 154, 0.45); background: rgba(156, 199, 154, 0.06); }
 .secret-box { display: grid; gap: 10px; }
-.secret-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+.secret-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; }
+.btn.qr-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn.qr-button svg { width: 18px; height: 18px; fill: currentColor; flex: none; }
+.qr-dialog { width: min(420px, calc(100% - 28px)); }
+.qr-box { width: min(300px, 100%); aspect-ratio: 1; margin: 6px auto 14px; padding: 0; border-radius: 8px; overflow: hidden; background: #fff; }
+.qr-box svg { display: block; width: 100%; height: 100%; }
+.qr-dialog .muted { font-size: 0.875rem; line-height: 1.5; }
 .btn.devices-button { width: 100%; }
 .subscription-card textarea { min-height: 90px; padding: 12px 14px; resize: none; font-size: 0.8125rem; }
 
@@ -311,7 +317,8 @@ body:has(.account-dialog[open]), body.checkout-open { overflow: hidden; }
     .dashboard-hero { grid-template-columns: auto minmax(0, 1fr); gap: 12px 14px; }
     .dashboard-hero .active-pill { grid-column: 1 / -1; }
     .hero-mark { width: 56px; height: 56px; }
-    .secret-actions { grid-template-columns: 1fr; }
+    .secret-actions { grid-template-columns: 1fr 1fr; }
+    .secret-actions #copySubBtn { grid-column: 1 / -1; }
     .plans-grid { gap: 8px; }
     .plan-card { padding: 14px 14px 12px; }
 }

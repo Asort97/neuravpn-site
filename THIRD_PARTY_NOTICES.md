@@ -40,3 +40,14 @@ SIL Open Font License 1.1:
 - Tenor Sans (Denis Masharov) — landing display face. License: `assets/fonts/TenorSans-OFL.txt`.
 - Caveat (The Caveat Project Authors) — landing margin notes. License: `assets/fonts/Caveat-OFL.txt`.
 - Inter and JetBrains Mono — see their license files in the same folder.
+
+# QR Code Generator
+
+`assets/vendor/qrcode-generator.js` is an unmodified copy of `dist/qrcode.js`
+from the npm package qrcode-generator 2.0.4. It draws the subscription QR in the
+cabinet locally; no QR service is contacted.
+
+Source: https://github.com/kazuhikoarase/qrcode-generator
+
+MIT License. Copyright (c) 2009 Kazuhiko Arase. The MIT terms are the same as
+quoted above. "QR Code" is a registered trademark of DENSO WAVE INCORPORATED.

@@ -194,6 +194,62 @@
         }
     });
 
+    // QR of the subscription link, drawn locally (assets/vendor/qrcode-generator.js)
+    // as SVG nodes: dark modules on white with a quiet zone, so phone cameras read it.
+    const qrDialog = document.getElementById("qrDialog");
+    const qrBox = document.getElementById("qrBox");
+    function renderQR(value) {
+        const SVG_NS = "http://www.w3.org/2000/svg";
+        const qr = window.qrcode(0, "M");
+        qr.addData(value, "Byte");
+        qr.make();
+        const count = qr.getModuleCount();
+        const quiet = 4;
+        const size = count + quiet * 2;
+        const svg = document.createElementNS(SVG_NS, "svg");
+        svg.setAttribute("viewBox", "0 0 " + size + " " + size);
+        svg.setAttribute("shape-rendering", "crispEdges");
+        svg.setAttribute("aria-hidden", "true");
+        const bg = document.createElementNS(SVG_NS, "rect");
+        bg.setAttribute("width", String(size));
+        bg.setAttribute("height", String(size));
+        bg.setAttribute("fill", "#ffffff");
+        svg.appendChild(bg);
+        let d = "";
+        for (let r = 0; r < count; r += 1) {
+            for (let c = 0; c < count; c += 1) {
+                if (qr.isDark(r, c)) d += "M" + (c + quiet) + " " + (r + quiet) + "h1v1h-1z";
+            }
+        }
+        const path = document.createElementNS(SVG_NS, "path");
+        path.setAttribute("d", d);
+        path.setAttribute("fill", "#1a100a");
+        svg.appendChild(path);
+        qrBox.replaceChildren(svg);
+    }
+    document.getElementById("qrSubBtn").addEventListener("click", function () {
+        const value = subLink.value.trim();
+        if (!value) {
+            showToast("ключ ещё не загружен", "error");
+            return;
+        }
+        if (typeof window.qrcode !== "function") {
+            showToast("не удалось построить QR-код, обновите страницу", "error");
+            return;
+        }
+        try {
+            renderQR(value);
+        } catch (error) {
+            showToast("не удалось построить QR-код", "error");
+            return;
+        }
+        logUI("show_qr", "");
+        if (!qrDialog.open) qrDialog.showModal();
+    });
+    document.getElementById("closeQrBtn").addEventListener("click", function () { qrDialog.close(); });
+    qrDialog.addEventListener("click", function (event) { if (event.target === qrDialog) qrDialog.close(); });
+    qrDialog.addEventListener("close", function () { qrBox.replaceChildren(); });
+
     logoutBtn.addEventListener("click", async function () {
         await api("/api/auth/logout", { method: "POST", body: {} }).catch(function () {});
         stopTelegramPolling();
@@ -520,7 +576,7 @@
         referralInvite.classList.toggle("hidden", !IS_MINI_APP || !referralURL);
         if (referralURL) {
             referralInvite.href = "https://t.me/share/url?url=" + encodeURIComponent(referralURL)
-                + "&text=" + encodeURIComponent("подключай vpn, опробовав его бесплатно 5 дней!");
+                + "&text=" + encodeURIComponent("NeuraVPN: 5 дней бесплатно, а по моей ссылке ещё −20% на первую оплату");
         } else {
             referralInvite.removeAttribute("href");
         }
